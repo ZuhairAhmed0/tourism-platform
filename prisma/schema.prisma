@@ -1,0 +1,74 @@
+// قاعدة البيانات: 4 جداول
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" 
+  url      = env("DATABASE_URL")
+}
+
+// 1) المنطقة السياحية + بطاقة جاهزية الزيارة
+model Destination {
+  id               String            @id @default(cuid())
+  name             String
+  state            String            // الولاية
+  description      String
+  imageUrl         String
+  openingHours     String            // مواعيد العمل
+  entryFee         String            // رسوم الدخول
+  roadStatus       String            // سالك | وعر | مغلق مؤقتاً | يُنصح بالتأكد قبل السفر
+  nearbyFacilities String            // أقرب سكن ومطاعم وإسعاف
+  lastVerifiedAt   DateTime?         // آخر تحديث للبطاقة من الـ admin
+  services         LocalService[]
+  providerRequests ProviderRequest[]
+}
+
+// 2) خدمات أبناء المنطقة
+model LocalService {
+  id            String      @id @default(cuid())
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  providerName  String
+  serviceType   String      // مرشد محلي | ضيافة ريفية | أكل شعبي | مواصلات محلية
+  description   String
+  price         Int         // بالجنيه السوداني
+  phone         String      // رقم واتساب
+  isVerified    Boolean     @default(false)
+  isAvailable   Boolean     @default(true)
+  ownerId       String?     // معرّف مستخدم Clerk صاحب الخدمة (null للبيانات التجريبية)
+  bookings      Booking[]
+
+  @@index([ownerId])
+}
+
+// 3) طلبات الحجز
+model Booking {
+  id           String       @id @default(cuid())
+  serviceId    String
+  service      LocalService @relation(fields: [serviceId], references: [id])
+  userId       String?      // معرّف مستخدم Clerk الذي أنشأ الحجز
+  touristName  String
+  touristPhone String
+  visitDate    DateTime
+  guestsCount  Int
+  notes        String?
+  status       String       @default("pending") // pending | accepted | rejected
+  createdAt    DateTime     @default(now())
+
+  @@index([userId])
+}
+
+// 4) طلبات الانضمام كابن منطقة
+model ProviderRequest {
+  id            String      @id @default(cuid())
+  userId        String      @unique // طلب واحد لكل مستخدم (يُحدَّث عند إعادة التقديم)
+  fullName      String
+  phone         String
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  serviceType   String
+  note          String?
+  status        String      @default("pending") // pending | approved | rejected
+  createdAt     DateTime    @default(now())
+}

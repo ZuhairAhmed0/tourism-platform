@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f6f4; /* جير: أبيض بارد مثل جدران البيوت النوبية */
+  --foreground: #17262a; /* حبر */
+}
+
+/* ألوان وخطوط الهوية (تُستعمل كأصناف Tailwind: bg-nile, text-muted ...) */
+@theme inline {
+  --color-page: #f3f6f4;
+  --color-ink: #17262a;
+  --color-nile: #0d3b3e;
+  --color-action: #0a7570;
+  --color-action-dark: #075c58;
+  --color-ochre: #e0a526;
+  --color-muted: #5b6b6e;
+  --color-line: #d5dcda;
+  --font-sans: var(--font-plex);
+  --font-display: var(--font-kufi);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* تركيز واضح للوحة المفاتيح على كل العناصر */
+:focus-visible {
+  outline: 3px solid #0a7570;
+  outline-offset: 2px;
+}
+
+/* احترام من يفضّل تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
