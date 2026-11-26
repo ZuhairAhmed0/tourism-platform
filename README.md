@@ -98,11 +98,11 @@ pnpm test
 - **Environment**: `Node`
 - **Build Command**:
   ```bash
-  corepack enable && pnpm install --frozen-lockfile && pnpm run build
+  npx pnpm install --frozen-lockfile && npx pnpm run build
   ```
 - **Start Command**:
   ```bash
-  pnpm start
+  npm start
   ```
 
 ### 2. المتغيرات البيئية المطلوبة في Render (Environment Variables)
