@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getJSON } from "@/lib/api";
@@ -86,45 +86,11 @@ export default function AdminOverview() {
   const failed = queries.find((q) => q.isError);
   const sectionTitle = "font-display text-2xl font-bold text-nile";
 
-  const [seeding, setSeeding] = useState(false);
-  const [seedMsg, setSeedMsg] = useState<string | null>(null);
-
-  async function handleSeed() {
-    if (!confirm("هل أنت متأكد من رغبتك في إعادة تعبئة البيانات التجريبية للمنصة؟")) return;
-    setSeeding(true);
-    setSeedMsg(null);
-    try {
-      const res = await fetch("/api/seed", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "فشلت العملية");
-      setSeedMsg("تمت تعبئة البيانات بنجاح ✅");
-      queries.forEach((q) => q.refetch());
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "حدث خطأ أثناء التعبئة";
-      setSeedMsg(message);
-    } finally {
-      setSeeding(false);
-    }
-  }
-
   return (
     <>
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-nile sm:text-4xl">نظرة عامة</h1>
-          <p className="mt-2 max-w-prose text-ink">أرقام المنصة الآن، وما يحتاج إلى مراجعتك.</p>
-        </div>
-        <div className="flex flex-col items-start gap-1 sm:items-end">
-          <button
-            type="button"
-            onClick={handleSeed}
-            disabled={seeding}
-            className={`${secondaryBtn} text-xs`}
-          >
-            {seeding ? "جاري تعبئة البيانات..." : "تعبئة بيانات تجريبية (Seed)"}
-          </button>
-          {seedMsg && <p className="text-xs text-muted">{seedMsg}</p>}
-        </div>
+      <header>
+        <h1 className="font-display text-3xl font-bold text-nile sm:text-4xl">نظرة عامة</h1>
+        <p className="mt-2 max-w-prose text-ink">أرقام المنصة الآن، وما يحتاج إلى مراجعتك.</p>
       </header>
 
       {failed && (
